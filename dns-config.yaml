@@ -1,0 +1,66 @@
+# ========== TUN ==========
+tun:
+  enable: true
+  stack: mixed # most compatible (system / gvisor also ok)
+  auto-route: true
+  auto-detect-interface: true
+  strict-route: true # important on Windows to reduce multi-homed DNS leaks
+  dns-hijack:
+    - any:53
+    - tcp://any:53
+
+# ========== DNS ==========
+dns:
+  enable: true
+  listen: 0.0.0.0:1053 # safer than :53, avoids conflicts
+  ipv6: false # recommended in China unless you fully control IPv6
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: blacklist
+  prefer-h3: false
+  respect-rules: true # critical for anti-leak
+  use-hosts: false
+  use-system-hosts: false
+
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+    - "*.arpa"
+    - "localhost"
+    - "+.home.arpa"
+    - "time.*.com"
+    - "ntp.*.com"
+    - "+.market.xiaomi.com"
+    - "localhost.ptlogin2.qq.com"
+    - "*.msftncsi.com"
+    - "www.msftconnecttest.com"
+    - "+.msftconnecttest.com"
+
+  # Used only to resolve the DNS servers themselves (must be pure IP)
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+
+  # Main nameservers (foreign domains will go through proxy because of respect-rules)
+  nameserver:
+    - https://1.1.1.1/dns-query
+    - https://dns.google/dns-query
+
+  # Resolve the proxy node itself (must be reachable without proxy)
+  proxy-server-nameserver:
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+    - tls://223.5.5.5
+
+  # Domains that match DIRECT rules use these
+  direct-nameserver:
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+
+  nameserver-policy: {}
+  fallback: []
+  fallback-filter:
+    geoip: true
+    geoip-code: CN
+    ipcidr:
+      - 240.0.0.0/4
